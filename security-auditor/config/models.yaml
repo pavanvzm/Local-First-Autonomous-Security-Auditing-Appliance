@@ -1,0 +1,110 @@
+# ──────────────────────────────────────────────────────────────────
+# Local LLM Model Configuration
+# ──────────────────────────────────────────────────────────────────
+# Define available models, their parameters, and how they map to
+# different auditing tasks.
+
+# ─── Model Profiles ───────────────────────────────────────────────
+# Profiles map task complexity to model size.
+profiles:
+  fast:
+    description: "Lowest latency, best for quick triage"
+    default_model: "7b"
+    context_length: 2048
+    batch_size: 512
+    use_gpu: false
+  balanced:
+    description: "Good balance of speed and analysis quality"
+    default_model: "13b"
+    context_length: 4096
+    batch_size: 256
+    use_gpu: true
+  thorough:
+    description: "Maximum analysis depth, highest quality"
+    default_model: "70b"
+    context_length: 8192
+    batch_size: 128
+    use_gpu: true
+
+# ─── Model Definitions ────────────────────────────────────────────
+models:
+  7b:
+    description: "Mistral 7B / Llama 3 8B class - Fast triage and classification"
+    quantization: "Q4_K_M"
+    recommended_ram_gb: 8
+    recommended_vram_gb: 6
+    context_length: 8192
+    tasks:
+      - endpoint_classification
+      - basic_vulnerability_scanning
+      - fuzzing_guidance
+      - false_positive_filtering
+
+  13b:
+    description: "Llama 2 13B / CodeLlama 13B class - Detailed analysis"
+    quantization: "Q4_K_M"
+    recommended_ram_gb: 16
+    recommended_vram_gb: 10
+    context_length: 8192
+    tasks:
+      - vulnerability_analysis
+      - risk_assessment
+      - attack_path_identification
+      - patch_generation_simple
+      - report_generation
+
+  70b:
+    description: "Llama 3 70B / CodeLlama 70B class - Deep analysis & complex patching"
+    quantization: "Q5_K_M"
+    recommended_ram_gb: 48
+    recommended_vram_gb: 24
+    context_length: 8192
+    tasks:
+      - complex_vulnerability_analysis
+      - multi_step_attack_simulation
+      - secure_code_generation
+      - architecture_review
+      - compliance_analysis (GDPR, HIPAA, PCI-DSS)
+
+# ─── Model Download Sources ───────────────────────────────────────
+# Recommended Hugging Face repositories for GGUF quantized models
+download_sources:
+  7b:
+    - repo: "TheBloke/Mistral-7B-Instruct-v0.2-GGUF"
+      filename: "mistral-7b-instruct-v0.2.Q4_K_M.gguf"
+      sha256: ""
+  13b:
+    - repo: "TheBloke/CodeLlama-13B-Instruct-GGUF"
+      filename: "codellama-13b-instruct.Q4_K_M.gguf"
+      sha256: ""
+  70b:
+    - repo: "TheBloke/CodeLlama-70B-Instruct-GGUF"
+      filename: "codellama-70b-instruct.Q5_K_M.gguf"
+      sha256: ""
+
+# ─── Embedding Model ──────────────────────────────────────────────
+embedding:
+  model_name: "all-MiniLM-L6-v2"
+  model_type: "sentence-transformers"
+  dimension: 384
+  max_sequence_length: 256
+  normalize_embeddings: true
+  cache_dir: "models/embeddings/"
+  device: "auto"                             # auto, cpu, cuda, mps
+
+# ─── Inference Parameters ─────────────────────────────────────────
+inference:
+  temperature: 0.1                           # Low temp for deterministic security analysis
+  top_p: 0.9
+  top_k: 40
+  repeat_penalty: 1.1
+  max_tokens: 2048
+  stop_sequences:
+    - "</s>"
+    - "User:"
+    - "Human:"
+  threads: 4                                 # CPU threads for inference
+  batch_size: 512
+  use_mlock: false
+  use_mmap: true
+  offload_layers: 0                          # -1 = all layers to GPU, 0 = CPU only

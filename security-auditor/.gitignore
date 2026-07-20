@@ -1,0 +1,110 @@
+# ─── Python ─────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg
+*.egg-info/
+dist/
+build/
+*.so
+
+# ─── Virtual Environment ────────────────────────────────────────────
+venv/
+env/
+.venv/
+.python-version
+
+# ─── IDE / Editor ───────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+*.sublime-workspace
+*.sublime-project
+
+# ─── OS Files ───────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.directory
+*.bak
+*.orig
+
+# ─── Logs ───────────────────────────────────────────────────────────
+*.log
+logs/
+*.log.gz
+*.log.old
+
+# ─── Database ───────────────────────────────────────────────────────
+neo4j/data/
+neo4j/logs/
+neo4j/import/
+neo4j/plugins/
+data/*.db
+data/*.dump
+
+# ─── Models ─────────────────────────────────────────────────────────
+models/*.gguf
+models/*.bin
+models/*.safetensors
+models/*.pth
+models/*.pt
+models/downloads/
+
+# ─── Environment ────────────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+*.env
+
+# ─── Test & Coverage ───────────────────────────────────────────────
+.pytest_cache/
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+*.coverage
+__pytest_assets__/
+test-results/
+
+# ─── Build Artifacts ────────────────────────────────────────────────
+*.whl
+*.tar.gz
+site-packages/
+*.egg-info/
+
+# ─── Temporary / Cache ──────────────────────────────────────────────
+tmp/
+temp/
+.cache/
+*.cache
+*.temp
+*.tmp
+
+# ─── Reports ────────────────────────────────────────────────────────
+reports/
+output/
+results/
+scan_output/
+
+# ─── Docker ─────────────────────────────────────────────────────────
+.docker/
+docker-compose.override.yml
+
+# ─── Jupyter ────────────────────────────────────────────────────────
+.ipynb_checkpoints/
+*.ipynb
+
+# ─── Misc ───────────────────────────────────────────────────────────
+*.pid
+*.seed
+*.pid.lock
+secrets/
+keys/
+*.pem
+*.key
+*.cert

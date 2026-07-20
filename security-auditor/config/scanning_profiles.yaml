@@ -1,0 +1,253 @@
+# ──────────────────────────────────────────────────────────────────
+# Scanning Profiles
+# ──────────────────────────────────────────────────────────────────
+# Pre-built audit profiles for different use cases.
+# Each profile customizes crawler, scanner, and LLM behavior.
+
+profiles:
+  # ─── Quick Scan ─────────────────────────────────────────────────
+  # Fast surface-level scan. Best for CI/CD or initial triage.
+  quick:
+    description: "Fast surface-level scan - ~2-5 minutes per endpoint"
+    target_audit_time: "2-5 minutes"
+    recommended_for:
+      - CI/CD pipeline checks
+      - Quick health checks
+      - Pre-production smoke tests
+
+    crawler:
+      max_depth: 1
+      max_pages_per_host: 20
+      concurrent_crawlers: 3
+      js_rendering:
+        enabled: false
+      endpoint_discovery:
+        enabled: true
+        max_api_endpoints: 20
+
+    scanner:
+      non_destructive_only: true
+      payload_generation:
+        max_payloads_per_test: 10
+        use_llm_generation: false
+      fuzzing:
+        enabled: false
+
+    owasp:
+      a01_broken_access_control:
+        enabled: true
+      a02_cryptographic_failures:
+        enabled: true
+      a03_injection:
+        enabled: true
+        test_types:
+          sql: true
+          nosql: false
+          command: false
+      a04_insecure_design:
+        enabled: false
+      a05_security_misconfiguration:
+        enabled: true
+      a06_vulnerable_components:
+        enabled: false
+      a07_authentication_failures:
+        enabled: true
+      a08_data_integrity:
+        enabled: false
+      a09_logging_monitoring:
+        enabled: false
+      a10_ssrf:
+        enabled: true
+
+    llm:
+      model_profile: "fast"
+      vulnerability_scoring:
+        use_contextual_scoring: false
+      risk_assessment:
+        include_business_impact: false
+      false_positive_filter:
+        use_llm_filtering: false
+
+    patcher:
+      enabled: false
+      auto_generate_patches: false
+
+  # ─── Standard Scan ──────────────────────────────────────────────
+  # Comprehensive scan. Balances depth with time. Default profile.
+  standard:
+    description: "Balanced scan - ~10-20 minutes per endpoint"
+    target_audit_time: "10-20 minutes"
+    recommended_for:
+      - Regular security audits
+      - Sprint review checks
+      - Pre-release validation
+
+    crawler:
+      max_depth: 3
+      max_pages_per_host: 100
+      concurrent_crawlers: 2
+      js_rendering:
+        enabled: true
+      endpoint_discovery:
+        enabled: true
+        max_api_endpoints: 100
+
+    scanner:
+      non_destructive_only: true
+      payload_generation:
+        max_payloads_per_test: 50
+        use_llm_generation: true
+      fuzzing:
+        enabled: true
+        max_fuzz_iterations: 500
+
+    owasp:
+      a01_broken_access_control:
+        enabled: true
+      a02_cryptographic_failures:
+        enabled: true
+      a03_injection:
+        enabled: true
+        test_types:
+          sql: true
+          nosql: true
+          command: true
+      a04_insecure_design:
+        enabled: true
+      a05_security_misconfiguration:
+        enabled: true
+      a06_vulnerable_components:
+        enabled: true
+      a07_authentication_failures:
+        enabled: true
+      a08_data_integrity:
+        enabled: true
+      a09_logging_monitoring:
+        enabled: true
+      a10_ssrf:
+        enabled: true
+
+    llm:
+      model_profile: "balanced"
+      vulnerability_scoring:
+        use_contextual_scoring: true
+      risk_assessment:
+        include_business_impact: false
+      false_positive_filter:
+        use_llm_filtering: true
+
+    patcher:
+      enabled: true
+      auto_generate_patches: true
+      include_tests: true
+
+  # ─── Thorough Scan ──────────────────────────────────────────────
+  # Deepest possible analysis. Most thorough, takes longest.
+  thorough:
+    description: "Deep analysis - ~30-60+ minutes per endpoint"
+    target_audit_time: "30-60+ minutes"
+    recommended_for:
+      - Complete security audits
+      - Compliance certification prep
+      - Penetration test simulations
+
+    crawler:
+      max_depth: 5
+      max_pages_per_host: 500
+      concurrent_crawlers: 4
+      js_rendering:
+        enabled: true
+        browser: "all"                       # chromium, firefox, webkit
+      endpoint_discovery:
+        enabled: true
+        max_api_endpoints: 500
+        discover_from:
+          - html_forms
+          - javascript_files
+          - api_docs
+          - link_headers
+          - sitemaps
+          - network_traffic
+          - service_mesh
+
+    scanner:
+      non_destructive_only: false            # Allow sandboxed destructive tests
+      sandbox_destructive_tests: true
+      auto_rollback: true
+      payload_generation:
+        max_payloads_per_test: 200
+        use_llm_generation: true
+      fuzzing:
+        enabled: true
+        max_fuzz_iterations: 5000
+        fuzz_sources:
+          - url_parameters
+          - form_fields
+          - json_body
+          - headers
+          - cookies
+          - websocket_messages
+          - graphql_queries
+
+    owasp:
+      a01_broken_access_control:
+        enabled: true
+      a02_cryptographic_failures:
+        enabled: true
+        check_weak_ciphers: true
+        check_certificate_chain: true
+      a03_injection:
+        enabled: true
+        test_types:
+          sql: true
+          nosql: true
+          command: true
+          ldap: true
+          xpath: true
+          template: true
+      a04_insecure_design:
+        enabled: true
+      a05_security_misconfiguration:
+        enabled: true
+      a06_vulnerable_components:
+        enabled: true
+        check_known_vulns: true
+      a07_authentication_failures:
+        enabled: true
+        test_mfa_bypass: true
+      a08_data_integrity:
+        enabled: true
+      a09_logging_monitoring:
+        enabled: true
+      a10_ssrf:
+        enabled: true
+
+    llm:
+      model_profile: "thorough"
+      default_model: "70b"
+      vulnerability_scoring:
+        use_contextual_scoring: true
+        include_cvss_vectors: true
+      risk_assessment:
+        include_business_impact: true
+        include_exploitability: true
+        include_remediation_effort: true
+      false_positive_filter:
+        use_llm_filtering: true
+        confirmation_threshold: 0.85
+
+    patcher:
+      enabled: true
+      auto_generate_patches: true
+      patch_languages:
+        - "python"
+        - "javascript"
+        - "typescript"
+        - "go"
+        - "java"
+        - "rust"
+      include_tests: true
+      pr_generation:
+        format: "detailed"
+        include_reproduction_steps: true
+        include_fix_explanation: true

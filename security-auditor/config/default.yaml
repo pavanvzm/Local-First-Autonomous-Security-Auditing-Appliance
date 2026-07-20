@@ -1,0 +1,250 @@
+# ──────────────────────────────────────────────────────────────────
+# Local-First Autonomous Security Auditing Appliance - Default Config
+# ──────────────────────────────────────────────────────────────────
+
+# ─── General ──────────────────────────────────────────────────────
+app:
+  name: "Security Auditor"
+  version: "0.1.0"
+  log_level: "INFO"                          # DEBUG, INFO, WARNING, ERROR
+  log_file: "logs/security-auditor.log"
+  data_dir: "data/"
+  temp_dir: "tmp/"
+  max_concurrent_tasks: 4
+  task_timeout_seconds: 300
+  api_mode: false
+  api_host: "0.0.0.0"
+  api_port: 8080
+
+# ─── Target Configuration ─────────────────────────────────────────
+target:
+  # Comma-separated list of target microservice URLs or CIDR ranges
+  endpoints: []
+  # Docker-based discovery: parse docker-compose or Kubernetes manifests
+  docker_discovery:
+    enabled: false
+    compose_files: ["docker-compose.yml", "docker-compose.yaml"]
+    kubernetes_config_path: ""
+  # Authentication for crawling protected services
+  auth:
+    enabled: false
+    auth_type: "bearer"                      # bearer, basic, cookie, oauth2
+    credentials:
+      bearer_token: ""
+      basic_username: ""
+      basic_password: ""
+      cookie_jar: ""
+
+# ─── Crawler Configuration ────────────────────────────────────────
+crawler:
+  enabled: true
+  max_depth: 3
+  max_pages_per_host: 100
+  concurrent_crawlers: 2
+  request_timeout: 10
+  follow_redirects: true
+  respect_robots_txt: true
+  rate_limit:
+    enabled: true
+    requests_per_second: 5
+    burst_size: 10
+  user_agent: "SecurityAuditor/0.1.0 (Local-First, Privacy-Compliant)"
+  js_rendering:
+    enabled: true
+    browser: "chromium"                      # chromium, firefox, webkit
+    headless: true
+    viewport_width: 1280
+    viewport_height: 720
+  endpoint_discovery:
+    enabled: true
+    max_api_endpoints: 200
+    discover_from:
+      - html_forms
+      - javascript_files
+      - api_docs
+      - link_headers
+      - sitemaps
+    common_api_paths:
+      - "/api"
+      - "/api/v1"
+      - "/api/v2"
+      - "/graphql"
+      - "/swagger.json"
+      - "/openapi.json"
+      - "/.well-known/"
+  session_tracking: true
+
+# ─── Scanner Configuration ────────────────────────────────────────
+scanner:
+  enabled: true
+  non_destructive_only: true                 # Read-only operations by default
+  sandbox_destructive_tests: true            # Sandbox write operations
+  auto_rollback: true
+  payload_generation:
+    enabled: true
+    max_payloads_per_test: 50
+    include_common_payloads: true
+    use_llm_generation: true
+  fuzzing:
+    enabled: true
+    max_fuzz_iterations: 1000
+    fuzz_sources:
+      - url_parameters
+      - form_fields
+      - json_body
+      - headers
+      - cookies
+    mutation_strategies:
+      - bit_flip
+      - boundary
+      - format_string
+      - unicode_normalization
+  false_positive_reduction:
+    enabled: true
+    min_confidence_threshold: 0.6
+    require_multi_source_confirmation: true
+    confirmation_sources_required: 2
+
+# ─── OWASP Modules ────────────────────────────────────────────────
+owasp:
+  # Enabled test modules with their specific configurations
+  a01_broken_access_control:
+    enabled: true
+    test_paths:
+      - "/admin"
+      - "/.env"
+      - "/config"
+      - "/backup"
+      - "/debug"
+    methods: ["GET", "POST", "PUT", "DELETE"]
+  a02_cryptographic_failures:
+    enabled: true
+    check_ssl: true
+    check_hsts: true
+    check_cookie_flags: true
+    check_weak_ciphers: true
+  a03_injection:
+    enabled: true
+    test_types:
+      sql: true
+      nosql: true
+      command: true
+      ldap: true
+      xpath: true
+  a04_insecure_design:
+    enabled: true
+    check_missing_rate_limiting: true
+    check_excessive_data_exposure: true
+    check_missing_access_controls: true
+  a05_security_misconfiguration:
+    enabled: true
+    check_default_credentials: true
+    check_debug_endpoints: true
+    check_cors: true
+    check_security_headers: true
+  a06_vulnerable_components:
+    enabled: true
+    check_versions: true
+    check_known_vulns: true
+    dependency_files:
+      - "package.json"
+      - "requirements.txt"
+      - "pom.xml"
+      - "go.mod"
+  a07_authentication_failures:
+    enabled: true
+    test_brute_force: true
+    test_session_management: true
+    test_password_policy: true
+    test_mfa_bypass: true
+  a08_data_integrity:
+    enabled: true
+    check_deserialization: true
+    check_supply_chain: true
+    check_csp: true
+  a09_logging_monitoring:
+    enabled: true
+    check_missing_audit_trails: true
+    check_log_injection: true
+    check_insufficient_monitoring: true
+  a10_ssrf:
+    enabled: true
+    test_url_forwarding: true
+    test_bypass_filters: true
+    test_cloud_metadata: true
+
+# ─── LLM Analysis Configuration ───────────────────────────────────
+llm:
+  enabled: true
+  # Model selection (see config/models.yaml for model definitions)
+  model_profile: "balanced"                  # fast, balanced, thorough
+  default_model: "auto"                      # auto, 7b, 13b, 70b
+  fallback_model: "7b"
+  # Analysis settings
+  vulnerability_scoring:
+    enabled: true
+    use_contextual_scoring: true
+    include_cvss_vectors: true
+  risk_assessment:
+    enabled: true
+    include_business_impact: false           # Requires business context
+    include_exploitability: true
+    include_remediation_effort: true
+  false_positive_filter:
+    enabled: true
+    use_llm_filtering: true
+    confirmation_threshold: 0.7
+
+# ─── Defensive Coding Agent ─────────────────────────────────────
+patcher:
+  enabled: true
+  auto_generate_patches: true
+  patch_languages:
+    - "python"
+    - "javascript"
+    - "typescript"
+    - "go"
+    - "java"
+    - "rust"
+  include_tests: true
+  test_framework:
+    python: "pytest"
+    javascript: "jest"
+    typescript: "jest"
+    go: "go-test"
+    java: "junit"
+    rust: "cargo-test"
+  pr_generation:
+    enabled: true
+    format: "detailed"                       # minimal, standard, detailed
+    include_reproduction_steps: true
+    include_fix_explanation: true
+    include_screenshots: false
+
+# ─── Database Configuration ───────────────────────────────────────
+database:
+  type: "neo4j"
+  connection:
+    uri: "bolt://localhost:7687"
+    user: "neo4j"
+    password: "changeme"
+    database: "neo4j"
+    max_connection_pool_size: 50
+    connection_timeout: 30
+    encryption: false
+  graph:
+    enable_auto_indexing: true
+    batch_size: 1000
+    enable_constraints: true
+
+# ─── Reporting ────────────────────────────────────────────────────
+reporting:
+  formats:
+    - "json"
+    - "html"
+    - "markdown"
+  output_dir: "reports/"
+  include_remediation: true
+  include_topology: true
+  include_raw_findings: false
+  max_findings_per_page: 100
