@@ -128,8 +128,8 @@ PANDOC_CMD="pandoc \"$SOURCE_FILE\" \
     --highlight-style=tango \
     --variable=geometry:margin=1in \
     --variable=fontsize:11pt \
-    --variable=mainfont:DejaVu Sans \
-    --variable=monofont:DejaVu Sans Mono \
+    --variable=mainfont:\"DejaVu Sans\" \
+    --variable=monofont:\"DejaVu Sans Mono\" \
     --variable=fontenc:T1 \
     --variable=linkcolor:blue \
     --variable=filecolor:blue \

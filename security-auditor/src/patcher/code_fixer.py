@@ -205,7 +205,7 @@ class CodeFixer:
         Returns:
             CodePatch with generated fix.
         """
-        patch_id = f"patch-{hashlib.md5((finding.id + language).encode()).hexdigest()[:8]}"
+        patch_id = f"patch-{hashlib.md5((finding.id + language + original_code + str(self._generated_count)).encode()).hexdigest()[:8]}"
 
         # Determine patch type from vulnerability
         patch_type = self._classify_patch_type(finding)
