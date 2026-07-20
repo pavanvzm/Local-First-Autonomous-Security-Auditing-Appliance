@@ -13,6 +13,7 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Set, Tuple
 from urllib.parse import urljoin, urlparse, urlunparse
 from collections import deque
+import requests
 
 from ..utils.logger import Logger
 
@@ -469,13 +470,13 @@ class WebCrawler:
         """
         endpoints: Set[str] = set()
         common_patterns = [
-            r'["\']/(?:api|v1|v2|v3|graphql|rest)/[^"\'\\s]+',
-            r'["\']https?://[^"\'\\s]*(?:api|graphql|rest)[^"\'\\s]*',
-            r'fetch\(["\']([^"\'\\s]+)',
-            r'axios\.(?:get|post|put|delete)\(["\']([^"\'\\s]+)',
-            r'\$\.(?:get|post|ajax)\(["\']([^"\'\\s]+)',
-            r'XMLHttpRequest\.open\(["\'][A-Z]+["\'],\s*["\']([^"\'\\s]+)',
-            r'router\.(?:get|post|put|delete)\(["\']([^"\'\\s]+)',
+            r'["\']/(?:api|v1|v2|v3|graphql|rest)/[^"\'\s]+',
+            r'["\']https?://[^"\'\s]*(?:api|graphql|rest)[^"\'\s]*',
+            r'fetch\(["\']([^"\'\s]+)',
+            r'axios\.(?:get|post|put|delete)\(["\']([^"\'\s]+)',
+            r'\$\.(?:get|post|ajax)\(["\']([^"\'\s]+)',
+            r'XMLHttpRequest\.open\(["\'][A-Z]+["\'],\s*["\']([^"\'\s]+)',
+            r'router\.(?:get|post|put|delete)\(["\']([^"\'\s]+)',
         ]
 
         for pattern in common_patterns:
